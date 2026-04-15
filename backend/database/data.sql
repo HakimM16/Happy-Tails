@@ -108,13 +108,13 @@ INSERT INTO LOCATION (locationID, postcode, street, city, county, country) VALUE
 -- ─── Bookings ────────────────────────────────────────────────
 -- bk-001: completed — used for payment, visit report, review, messages, incident
 -- bk-002: pending  — for testing accept / reject / cancel
-INSERT INTO BOOKING (bookingID, ownerID, sitterID, petID, slotID, serviceTypeID, locationID,
-                     status, startTime, endTime, totalCost, ownerNotes) VALUES
-  ('bk-001', 'own-001', 'sit-001', 'pet-001', 'slot-001', 'st-walk', 'loc-001',
-   'completed', '2026-05-10 09:00:00', '2026-05-10 10:00:00', 18.00,
-   'Please keep Buddy on the lead at all times. He is friendly but nervous around big dogs.'),
-  ('bk-002', 'own-001', 'sit-001', 'pet-001', 'slot-002', 'st-walk', 'loc-001',
-   'pending',    '2026-05-12 09:00:00', '2026-05-12 10:00:00', 18.00, NULL);
+INSERT INTO BOOKING (bookingID, bookingGroupID, ownerID, sitterID, petID, slotID, serviceTypeID, locationID,
+              status, startTime, endTime, totalCost, ownerNotes) VALUES
+  ('bk-001', 'bg-001', 'own-001', 'sit-001', 'pet-001', 'slot-001', 'st-walk', 'loc-001',
+  'completed', '2026-05-10 09:00:00', '2026-05-10 10:00:00', 18.00,
+  'Please keep Buddy on the lead at all times. He is friendly but nervous around big dogs.'),
+  ('bk-002', 'bg-002', 'own-001', 'sit-001', 'pet-001', 'slot-002', 'st-walk', 'loc-001',
+  'pending',    '2026-05-12 09:00:00', '2026-05-12 10:00:00', 18.00, NULL);
 
 -- ─── Payment ─────────────────────────────────────────────────
 INSERT INTO PAYMENT (paymentID, bookingID, serviceCost, platformFee, amount,
