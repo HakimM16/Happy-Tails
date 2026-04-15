@@ -234,7 +234,6 @@ export default function HappyTailsMinderDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [avgRating, setAvgRating] = useState("N/A");
-  const [status] = useState("Active");
 
   const fetchBookings = useCallback(async () => {
     setLoading(true);
@@ -377,11 +376,6 @@ export default function HappyTailsMinderDashboard() {
                   🔔
                 </button>
               </div>
-
-              <div className="md-status-pill">
-                <span className="md-status-dot" />
-                <span className="md-status-text">{status}</span>
-              </div>
             </div>
           </header>
 
@@ -427,9 +421,7 @@ export default function HappyTailsMinderDashboard() {
                                   .join(", ")}`}
                           </span>
 
-                          <span className="md-request-meta">
-                            {getDisplayedTime(r)}
-                          </span>
+                          <span className="md-request-meta">{getDisplayedTime(r)}</span>
 
                           <span className="md-request-meta">
                             £{Number(r.total || 0).toFixed(2)}
@@ -494,17 +486,13 @@ export default function HappyTailsMinderDashboard() {
 
                       {todaySchedule.map((s) => (
                         <div key={s.bookingID} className="md-schedule-card">
-                          <span className="md-schedule-time">
-                            {getDisplayedTime(s)}
-                          </span>
+                          <span className="md-schedule-time">{getDisplayedTime(s)}</span>
 
                           <div className="md-schedule-info">
                             <span className="md-schedule-service">
                               {getServiceLabel(s)}
                             </span>
-                            <span className="md-schedule-detail">
-                              {getPetLabel(s)}
-                            </span>
+                            <span className="md-schedule-detail">{getPetLabel(s)}</span>
                             <span className="md-schedule-detail">
                               £{getTotalWithFee(s.totalCost).toFixed(2)}
                             </span>
@@ -530,9 +518,7 @@ export default function HappyTailsMinderDashboard() {
                             <span className="md-schedule-service">
                               {getServiceLabel(b)}
                             </span>
-                            <span className="md-schedule-detail">
-                              {getPetLabel(b)}
-                            </span>
+                            <span className="md-schedule-detail">{getPetLabel(b)}</span>
                             <span className="md-schedule-detail">
                               {getDisplayedTime(b)} · £{getTotalWithFee(b.totalCost).toFixed(2)}
                             </span>

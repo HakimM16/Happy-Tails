@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./bookingDetail.css";
 
@@ -62,18 +62,15 @@ function getPetName(item) {
 }
 
 function getMinderName(item) {
-  const full = [item?.minderFirstName, item?.minderLastName].filter(Boolean).join(" ").trim();
+  const full = [item?.minderFirstName, item?.minderLastName]
+    .filter(Boolean)
+    .join(" ")
+    .trim();
   return full || item?.minderName || "Pet minder";
 }
 
 function getLocationText(item) {
-  const parts = [
-    item?.street,
-    item?.city,
-    item?.postcode,
-    item?.country,
-  ].filter(Boolean);
-
+  const parts = [item?.street, item?.city, item?.postcode, item?.country].filter(Boolean);
   return parts.length ? parts.join(", ") : "Not provided";
 }
 
@@ -120,12 +117,7 @@ function getDisplayedTime(booking) {
 }
 
 function getPetNotes(item) {
-  return (
-    item?.petRoutines ||
-    item?.routines ||
-    item?.petNotes ||
-    "No pet notes provided"
-  );
+  return item?.petRoutines || item?.routines || item?.petNotes || "No pet notes provided";
 }
 
 function formatMeetAndGreetTime(isoStr) {
@@ -141,15 +133,56 @@ function formatMeetAndGreetTime(isoStr) {
   });
 }
 
+function toBoolean(value) {
+  if (value === true || value === 1 || value === "1") return true;
+  if (typeof value === "string") {
+    const lowered = value.toLowerCase();
+    if (lowered === "true" || lowered === "yes") return true;
+  }
+  return false;
+}
+
 function getMeetAndGreet(booking) {
-  if (!booking?.magMeetID) return null;
+  if (!booking) return null;
+
+  const hasMagFields =
+    booking.magMeetID ||
+    booking.magScheduledTime ||
+    booking.magMeetingLinkOrLocation ||
+    booking.magStatus ||
+    booking.magIsVirtual !== undefined ||
+    booking.magNote;
+
+  if (hasMagFields) {
+    return {
+      meetID: booking.magMeetID || null,
+      scheduledTime: booking.magScheduledTime || null,
+      isVirtual: toBoolean(booking.magIsVirtual),
+      meetingLinkOrLocation: booking.magMeetingLinkOrLocation || null,
+      status: booking.magStatus || null,
+      note: booking.magNote || null,
+    };
+  }
+
+  const hasMeetFields =
+    booking.meetID ||
+    booking.scheduledTime ||
+    booking.meetingLinkOrLocation ||
+    booking.meetAndGreetStatus ||
+    booking.meetStatus ||
+    booking.isVirtual !== undefined ||
+    booking.meetAndGreetNote ||
+    booking.note;
+
+  if (!hasMeetFields) return null;
+
   return {
-    meetID: booking.magMeetID,
-    scheduledTime: booking.magScheduledTime,
-    isVirtual: Boolean(Number(booking.magIsVirtual)),
-    meetingLinkOrLocation: booking.magMeetingLinkOrLocation || null,
-    status: booking.magStatus || null,
-    note: booking.magNote || null,
+    meetID: booking.meetID || null,
+    scheduledTime: booking.scheduledTime || null,
+    isVirtual: toBoolean(booking.isVirtual),
+    meetingLinkOrLocation: booking.meetingLinkOrLocation || null,
+    status: booking.meetAndGreetStatus || booking.meetStatus || null,
+    note: booking.meetAndGreetNote || booking.note || null,
   };
 }
 
@@ -160,10 +193,7 @@ export default function HappyTailsOwnerViewDetails() {
   const stateBookings = location.state?.bookings;
   const stateBooking = location.state?.booking;
 
-  const [showCancelPopup, setShowCancelPopup] = useState(false);
-  const [isCancelling, setIsCancelling] = useState(false);
-
-  const bookings = useMemo(() => {
+  const initialBookings = useMemo(() => {
     if (Array.isArray(stateBookings) && stateBookings.length > 0) {
       return [...stateBookings].sort((a, b) => toDate(a.startTime) - toDate(b.startTime));
     }
@@ -173,7 +203,58 @@ export default function HappyTailsOwnerViewDetails() {
     return [];
   }, [stateBookings, stateBooking]);
 
+  const [bookings, setBookings] = useState(initialBookings);
+  const [showCancelPopup, setShowCancelPopup] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
+
+  useEffect(() => {
+    setBookings(initialBookings);
+  }, [initialBookings]);
+
   const primary = bookings[0] || null;
+  const bookingIDToLoad = primary?.bookingID || stateBooking?.bookingID || null;
+
+  useEffect(() => {
+    if (!bookingIDToLoad) return;
+
+    const loadBookingDetails = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/bookings/${bookingIDToLoad}`, {
+          method: "GET",
+          headers: getAuthHeaders(),
+        });
+
+        const data = await res.json().catch(() => null);
+
+        if (!res.ok || !data) return;
+
+        setBookings((prev) => {
+          if (Array.isArray(prev) && prev.length > 1) {
+            return prev.map((booking) =>
+              booking.bookingID === bookingIDToLoad
+                ? {
+                    ...booking,
+                    ...data,
+                  }
+                : booking
+            );
+          }
+
+          return [
+            {
+              ...(prev?.[0] || {}),
+              ...data,
+            },
+          ];
+        });
+      } catch (err) {
+        console.error("Failed to load booking details:", err);
+      }
+    };
+
+    loadBookingDetails();
+  }, [bookingIDToLoad]);
+
   const uniqueDates = useMemo(() => getUniqueDates(bookings), [bookings]);
 
   if (!primary) {
@@ -352,16 +433,22 @@ export default function HappyTailsOwnerViewDetails() {
                   <>
                     <div className="ovd-row">
                       <span className="ovd-label">Scheduled</span>
-                      <span className="ovd-value">{formatMeetAndGreetTime(meetAndGreet.scheduledTime)}</span>
+                      <span className="ovd-value">
+                        {formatMeetAndGreetTime(meetAndGreet.scheduledTime)}
+                      </span>
                     </div>
 
                     <div className="ovd-row">
                       <span className="ovd-label">Type</span>
-                      <span className="ovd-value">{meetAndGreet.isVirtual ? "Virtual" : "In-person"}</span>
+                      <span className="ovd-value">
+                        {meetAndGreet.isVirtual ? "Virtual" : "In-person"}
+                      </span>
                     </div>
 
                     <div className="ovd-row">
-                      <span className="ovd-label">{meetAndGreet.isVirtual ? "Meeting Link" : "Location"}</span>
+                      <span className="ovd-label">
+                        {meetAndGreet.isVirtual ? "Meeting Link" : "Location"}
+                      </span>
                       <span className="ovd-value ovd-value--wrap">
                         {meetAndGreet.meetingLinkOrLocation || "To be confirmed"}
                       </span>
@@ -443,10 +530,7 @@ export default function HappyTailsOwnerViewDetails() {
 
           {showCancelPopup && (
             <div className="ovd-modal-overlay" onClick={() => setShowCancelPopup(false)}>
-              <div
-                className="ovd-modal"
-                onClick={(e) => e.stopPropagation()}
-              >
+              <div className="ovd-modal" onClick={(e) => e.stopPropagation()}>
                 <h3 className="ovd-modal-title">Cancel booking?</h3>
                 <p className="ovd-modal-text">
                   Are you sure you want to cancel this booking?
