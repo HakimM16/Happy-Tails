@@ -1,21 +1,21 @@
 import { useEffect, useState } from "react";
 import "./Notifications.css";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const API_BASE = "http://localhost:3000";
 
 const NAV = [
-  { id: "home",     emoji: "🏠", label: "Home" },
-  { id: "pets",     emoji: "🐾", label: "My Pets" },
-  { id: "search",   emoji: "🔍", label: "Search" },
+  { id: "home", emoji: "🏠", label: "Home" },
+  { id: "pets", emoji: "🐾", label: "My Pets" },
+  { id: "search", emoji: "🔍", label: "Search" },
   { id: "bookings", emoji: "📋", label: "Bookings" },
-  { id: "profile",  emoji: "👤", label: "Profile" },
+  { id: "profile", emoji: "👤", label: "Profile" },
 ];
 
 function getAuthHeaders() {
   return {
     "Content-Type": "application/json",
-    "X-User-Id":   localStorage.getItem("userID")   || "",
+    "X-User-Id": localStorage.getItem("userID") || "",
     "X-User-Role": localStorage.getItem("userRole") || "",
   };
 }
@@ -43,25 +43,28 @@ function getNotifStyle(title = "") {
 // Convert a DB datetime string to a human-readable relative time
 function formatTime(sentAt) {
   const sent = new Date(sentAt.replace(" ", "T"));
-  const now  = new Date();
+  const now = new Date();
   const diffMs = now - sent;
-  const diffMin  = Math.floor(diffMs / 60000);
+  const diffMin = Math.floor(diffMs / 60000);
   const diffHour = Math.floor(diffMs / 3600000);
-  const diffDay  = Math.floor(diffMs / 86400000);
-  if (diffMin < 1)   return "Just now";
-  if (diffMin < 60)  return `${diffMin} min${diffMin !== 1 ? "s" : ""} ago`;
+  const diffDay = Math.floor(diffMs / 86400000);
+  if (diffMin < 1) return "Just now";
+  if (diffMin < 60) return `${diffMin} min${diffMin !== 1 ? "s" : ""} ago`;
   if (diffHour < 24) return `${diffHour} hr${diffHour !== 1 ? "s" : ""} ago`;
   if (diffDay === 1) return "Yesterday";
-  if (diffDay < 7)   return `${diffDay} days ago`;
+  if (diffDay < 7) return `${diffDay} days ago`;
   return sent.toLocaleDateString([], { day: "numeric", month: "short" });
 }
 
 export default function HappyTailsNotifications() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const backTo = location.state?.backTo || null;
+
   const [notifications, setNotifications] = useState([]);
-  const [loading,       setLoading]       = useState(true);
-  const [error,         setError]         = useState(null);
-  const [activeNav,     setActiveNav]     = useState("home");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [activeNav, setActiveNav] = useState("home");
 
   useEffect(() => {
     fetch(`${API_BASE}/api/notifications`, { headers: getAuthHeaders() })
@@ -77,19 +80,43 @@ export default function HappyTailsNotifications() {
   const handleNavClick = (id) => {
     setActiveNav(id);
     switch (id) {
-      case "home":     navigate("/ownerDash");    break;
-      case "pets":     navigate("/ownerPets");    break;
-      case "search":   navigate("/ownerSearch");  break;
-      case "bookings": navigate("/ownerBooking"); break;
-      case "profile":  navigate("/profile");      break;
-      default: break;
+      case "home":
+        navigate("/ownerDash");
+        break;
+      case "pets":
+        navigate("/ownerPets");
+        break;
+      case "search":
+        navigate("/ownerSearch");
+        break;
+      case "bookings":
+        navigate("/ownerBooking");
+        break;
+      case "profile":
+        navigate("/profile");
+        break;
+      default:
+        break;
     }
   };
 
+  const handleBack = () => {
+    if (backTo) {
+      navigate(backTo);
+      return;
+    }
+
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+
+    navigate("/ownerDash");
+  };
+
   const markRead = (notificationID) => {
-    // Optimistically update UI
     setNotifications((prev) =>
-      prev.map((n) => n.notificationID === notificationID ? { ...n, isRead: true } : n)
+      prev.map((n) => (n.notificationID === notificationID ? { ...n, isRead: true } : n))
     );
     fetch(`${API_BASE}/api/notifications/${notificationID}/read`, {
       method: "PATCH",
@@ -111,21 +138,20 @@ export default function HappyTailsNotifications() {
     <div className="mobile-stage">
       <div className="mobile-frame">
         <div className="notif-screen">
-
-          {/* Header */}
           <header className="notif-header">
             <div className="notif-header-left">
-              <button className="notif-back" onClick={() => navigate("/ownerDash")}>←</button>
+              <button className="notif-back" onClick={handleBack} type="button">
+                ←
+              </button>
               <h1 className="notif-title">Notifications</h1>
             </div>
             {unreadCount > 0 && (
-              <button className="notif-mark-all" onClick={markAllRead}>
+              <button className="notif-mark-all" onClick={markAllRead} type="button">
                 Mark all read
               </button>
             )}
           </header>
 
-          {/* Scrollable body */}
           <div className="notif-scroll">
             <div className="notif-body">
               {loading && (
@@ -145,6 +171,7 @@ export default function HappyTailsNotifications() {
                     className={`notif-card${n.isRead ? " notif-card--read" : ""}`}
                     style={{ "--accent": accentColor }}
                     onClick={() => !n.isRead && markRead(n.notificationID)}
+                    type="button"
                   >
                     <span className="notif-card-accent" />
                     <span className="notif-card-emoji">{emoji}</span>
@@ -160,20 +187,19 @@ export default function HappyTailsNotifications() {
             </div>
           </div>
 
-          {/* Bottom Nav */}
           <nav className="notif-nav">
             {NAV.map((item) => (
               <button
                 key={item.id}
                 className={`notif-nav-item${activeNav === item.id ? " notif-nav-item--active" : ""}`}
                 onClick={() => handleNavClick(item.id)}
+                type="button"
               >
                 <span className="notif-nav-emoji">{item.emoji}</span>
                 <span className="notif-nav-label">{item.label}</span>
               </button>
             ))}
           </nav>
-
         </div>
       </div>
     </div>

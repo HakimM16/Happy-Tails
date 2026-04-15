@@ -159,6 +159,26 @@ export default function HappyTailsMyPets() {
         <div className="mypets-screen">
           <header className="mypets-header">
             <h1 className="mypets-title">My Pets</h1>
+
+            <div className="mypets-header-actions">
+              <button
+                className="mypets-message-btn"
+                onClick={() => navigate("/conversation", { state: { backTo: "/ownerPets" } })}
+                aria-label="Messages"
+                type="button"
+              >
+                💬
+              </button>
+
+              <button
+                className="mypets-notif-btn"
+                onClick={() => navigate("/notifications", { state: { backTo: "/ownerPets" } })}
+                aria-label="Notifications"
+                type="button"
+              >
+                🔔
+              </button>
+            </div>
           </header>
 
           <div className="mypets-scroll">
@@ -166,6 +186,7 @@ export default function HappyTailsMyPets() {
               <button
                 className="mypets-add-btn mypets-add-btn--top"
                 onClick={() => navigate("/addPet")}
+                type="button"
               >
                 + Add New Pet
               </button>
@@ -189,6 +210,7 @@ export default function HappyTailsMyPets() {
                     key={filter}
                     className={`mypets-filter-chip${activeFilter === filter ? " mypets-filter-chip--active" : ""}`}
                     onClick={() => setActiveFilter(filter)}
+                    type="button"
                   >
                     {filter}
                   </button>
@@ -214,6 +236,7 @@ export default function HappyTailsMyPets() {
                           navigate("/addPet", { state: { pet } });
                         }}
                         aria-label={`Edit ${pet.name}`}
+                        type="button"
                       >
                         ✎
                       </button>
@@ -225,6 +248,7 @@ export default function HappyTailsMyPets() {
                           confirmDeletePet(petId);
                         }}
                         aria-label={`Delete ${pet.name}`}
+                        type="button"
                       >
                         🗑
                       </button>
@@ -257,6 +281,7 @@ export default function HappyTailsMyPets() {
                         e.stopPropagation();
                         togglePetSummary(petId);
                       }}
+                      type="button"
                     >
                       <span>Quick Summary</span>
                       <span
@@ -309,6 +334,7 @@ export default function HappyTailsMyPets() {
                 key={item.id}
                 className={`mypets-nav-item${activeNav === item.id ? " mypets-nav-item--active" : ""}`}
                 onClick={() => handleNavClick(item.id)}
+                type="button"
               >
                 <span className="mypets-nav-emoji">{item.emoji}</span>
                 <span className="mypets-nav-label">{item.label}</span>
@@ -334,12 +360,14 @@ export default function HappyTailsMyPets() {
                   <button
                     className="mypets-delete-cancel"
                     onClick={() => setDeletePetId(null)}
+                    type="button"
                   >
                     Cancel
                   </button>
                   <button
                     className="mypets-delete-confirm"
                     onClick={handleDeletePet}
+                    type="button"
                   >
                     Yes, Delete
                   </button>
