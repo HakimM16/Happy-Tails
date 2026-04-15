@@ -1,6 +1,9 @@
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; min-height: 100%; }
-body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fff; }
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: #fff;
+}
 
 /* ── Stage & Frame ── */
 .mobile-stage {
@@ -17,16 +20,16 @@ body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:
   overflow: hidden;
   border: 8px solid #111;
   box-shadow: 0 24px 40px rgba(0, 0, 0, 0.25);
-  background: #f5f5f5;
+  background: #fff;
   display: flex;
   flex-direction: column;
 }
 
 /* ── Screen ── */
 .ri-screen {
-  height: 100%;
   width: 100%;
-  background: #f5f5f5;
+  height: 100%;
+  background: linear-gradient(180deg, #fff8f1 0%, #ffffff 28%);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -36,7 +39,7 @@ body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:
 .ri-header {
   flex-shrink: 0;
   background: #dc2626;
-  padding: 20px 20px 18px;
+  padding: 18px 18px 22px;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -59,9 +62,8 @@ body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:
 .ri-title {
   margin: 0;
   color: #fff;
-  font-size: 1.15rem;
+  font-size: 1.3rem;
   font-weight: 800;
-  letter-spacing: 0.01em;
 }
 
 /* ── Scroll ── */
@@ -282,6 +284,12 @@ body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:
 /* ── Responsive ── */
 @media (max-width: 430px) {
   .mobile-stage { padding: 0; }
-  .mobile-frame { width: 100%; height: 100svh; border: none; border-radius: 0; box-shadow: none; }
+  .mobile-frame {
+    width: 100%;
+    height: 100svh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
   .ri-body { padding: 14px 12px 18px; }
 }
