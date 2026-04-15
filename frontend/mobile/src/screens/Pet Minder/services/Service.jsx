@@ -134,6 +134,26 @@ export default function HappyTailsMyServices() {
         <div className="ms-screen">
           <header className="ms-header">
             <h1 className="ms-title">My Services</h1>
+
+            <div className="ms-header-actions">
+              <button
+                className="ms-message-btn"
+                onClick={() => navigate("/conversation")}
+                aria-label="Messages"
+                type="button"
+              >
+                💬
+              </button>
+
+              <button
+                className="ms-notif-btn"
+                onClick={() => navigate("/mindNotifications")}
+                aria-label="Notifications"
+                type="button"
+              >
+                🔔
+              </button>
+            </div>
           </header>
 
           <div className="ms-scroll">
@@ -193,7 +213,9 @@ export default function HappyTailsMyServices() {
                           </div>
 
                           <div className="ms-card-price-row">
-                            <span className="ms-card-price">£{Number(svc.customPrice || 0).toFixed(2)}</span>
+                            <span className="ms-card-price">
+                              £{Number(svc.customPrice || 0).toFixed(2)}
+                            </span>
                             {svc.duration ? (
                               <span className="ms-card-duration">{svc.duration}</span>
                             ) : null}

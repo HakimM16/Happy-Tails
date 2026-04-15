@@ -484,6 +484,26 @@ export default function HappyTailsBookingRequests() {
         <div className="br-screen">
           <header className="br-header">
             <h1 className="br-title">Booking Requests</h1>
+
+            <div className="br-header-actions">
+              <button
+                className="br-message-btn"
+                onClick={() => navigate("/conversation")}
+                aria-label="Messages"
+                type="button"
+              >
+                💬
+              </button>
+
+              <button
+                className="br-notif-btn"
+                onClick={() => navigate("/mindNotifications")}
+                aria-label="Notifications"
+                type="button"
+              >
+                🔔
+              </button>
+            </div>
           </header>
 
           <div className="br-scroll">

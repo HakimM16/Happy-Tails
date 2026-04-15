@@ -441,6 +441,26 @@ export default function HappyTailsAvailability() {
         <div className="av-screen">
           <header className="av-header">
             <h1 className="av-title">Set Availability</h1>
+
+            <div className="av-header-actions">
+              <button
+                className="av-message-btn"
+                onClick={() => navigate("/conversation")}
+                aria-label="Messages"
+                type="button"
+              >
+                💬
+              </button>
+
+              <button
+                className="av-notif-btn"
+                onClick={() => navigate("/mindNotifications")}
+                aria-label="Notifications"
+                type="button"
+              >
+                🔔
+              </button>
+            </div>
           </header>
 
           <div className="av-scroll">
