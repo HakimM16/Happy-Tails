@@ -179,7 +179,7 @@ export default function HappyTailsFindMinder() {
                 rate: startingPrice > 0 ? `From £${startingPrice}/hr` : "Price unavailable",
                 distance: `${detailData.city || detailData.postcode || "Local"}`,
                 rating: Number(detailData.ratingAvg || 0).toFixed(1),
-                ratingText: String(Number(detailData.ratingAvg || 0).toFixed(1)|| "0.0"),
+                ratingText: String(Number(detailData.ratingAvg || 0).toFixed(1) || "0.0"),
                 reviews: (detailData.reviews || []).length,
               };
             } catch {
@@ -191,13 +191,12 @@ export default function HappyTailsFindMinder() {
                 serviceList: [],
                 petTypes: [],
                 slots: [],
-                slots: [],
                 availability: [],
                 price: 0,
                 rate: "Price unavailable",
                 distance: `${minder.city || minder.postcode || "Local"}`,
                 rating: Number(minder.ratingAvg || 0).toFixed(1),
-                ratingText: String(Number(minder.ratingAvg || 0).toFixed(1)|| "0.0"),
+                ratingText: String(Number(minder.ratingAvg || 0).toFixed(1) || "0.0"),
                 reviews: 0,
               };
             }
@@ -338,6 +337,26 @@ export default function HappyTailsFindMinder() {
         <div className="fm-screen">
           <header className="fm-header">
             <h1 className="fm-title">Find a Minder</h1>
+
+            <div className="fm-header-actions">
+              <button
+                className="fm-message-btn"
+                onClick={() => navigate("/conversation", { state: { backTo: "/ownerSearch" } })}
+                aria-label="Messages"
+                type="button"
+              >
+                💬
+              </button>
+
+              <button
+                className="fm-notif-btn"
+                onClick={() => navigate("/notifications", { state: { backTo: "/ownerSearch" } })}
+                aria-label="Notifications"
+                type="button"
+              >
+                🔔
+              </button>
+            </div>
           </header>
 
           <div className="fm-scroll">
@@ -360,6 +379,7 @@ export default function HappyTailsFindMinder() {
                       state: { filters: appliedFilters },
                     })
                   }
+                  type="button"
                 >
                   ☰
                 </button>
@@ -381,6 +401,7 @@ export default function HappyTailsFindMinder() {
                       key={m.id}
                       className="fm-minder-card"
                       onClick={() => navigate("/viewMinders", { state: { minder: m } })}
+                      type="button"
                     >
                       <span className="fm-minder-avatar">🐾</span>
                       <div className="fm-minder-info">
@@ -412,6 +433,7 @@ export default function HappyTailsFindMinder() {
                 key={item.id}
                 className={`fm-nav-item${activeNav === item.id ? " fm-nav-item--active" : ""}`}
                 onClick={() => handleNavClick(item.id)}
+                type="button"
               >
                 <span className="fm-nav-emoji">{item.emoji}</span>
                 <span className="fm-nav-label">{item.label}</span>

@@ -524,6 +524,26 @@ export default function HappyTailsBookingHistory() {
         <div className="bh-screen">
           <header className="bh-header">
             <h1 className="bh-title">Booking History</h1>
+
+            <div className="bh-header-actions">
+              <button
+                className="bh-message-btn"
+                onClick={() => navigate("/conversation", { state: { backTo: "/ownerBooking" } })}
+                aria-label="Messages"
+                type="button"
+              >
+                💬
+              </button>
+
+              <button
+                className="bh-notif-btn"
+                onClick={() => navigate("/notifications", { state: { backTo: "/ownerBooking" } })}
+                aria-label="Notifications"
+                type="button"
+              >
+                🔔
+              </button>
+            </div>
           </header>
 
           <div className="bh-scroll">

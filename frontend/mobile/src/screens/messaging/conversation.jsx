@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import "./conversation.css";
 
 const API_BASE = "http://localhost:3000";
@@ -95,10 +95,12 @@ function formatConversationTime(dateStr) {
 
 export default function HappyTailsConversations() {
   const navigate = useNavigate();
+  const location = useLocation();
   const userRole = String(localStorage.getItem("userRole") || "").toLowerCase();
 
   const isMinder = userRole === "minder";
   const navItems = isMinder ? MINDER_NAV : OWNER_NAV;
+  const backTo = location.state?.backTo || null;
 
   const [activeNav, setActiveNav] = useState(isMinder ? "dashboard" : "home");
   const [search, setSearch] = useState("");
@@ -200,11 +202,22 @@ export default function HappyTailsConversations() {
         otherUserID: conversation.otherUserID,
         otherUserName: conversation.otherUserName,
         conversationID: conversation.conversationID,
+        backTo: location.pathname,
       },
     });
   };
 
   const handleBack = () => {
+    if (backTo) {
+      navigate(backTo);
+      return;
+    }
+
+    if (window.history.length > 1) {
+      navigate(-1);
+      return;
+    }
+
     if (isMinder) {
       navigate("/mindDash");
     } else {

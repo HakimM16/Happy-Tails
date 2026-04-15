@@ -762,7 +762,7 @@ export default function HappyTailsRequestDetails() {
                             medChecklist,
                             petRequiresMedication,
                             medicationQualified,
-                            backTo: backTo || null,
+                            backTo: backTo || "/mindRequests",
                           },
                         })
                       }
@@ -796,7 +796,7 @@ export default function HappyTailsRequestDetails() {
                     state: {
                       booking: primary,
                       bookings,
-                      backTo: backTo || null,
+                      backTo: backTo || "/mindRequests",
                     },
                   })
                 }
