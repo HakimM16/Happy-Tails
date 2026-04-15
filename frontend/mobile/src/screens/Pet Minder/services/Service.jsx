@@ -201,11 +201,7 @@ export default function HappyTailsMyServices() {
 
                           {svc.description ? (
                             <p className="ms-card-description">{svc.description}</p>
-                          ) : (
-                            <p className="ms-card-description ms-card-description--muted">
-                              No description added yet.
-                            </p>
-                          )}
+                          ) : null}
                         </div>
                       </div>
 
