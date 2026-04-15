@@ -338,12 +338,18 @@ register('GET', '/api/bookings', async (req, res, send) => {
          L.city,
          L.county,
          L.country,
-         MAG.meetID AS magMeetID,
-         MAG.scheduledTime AS magScheduledTime,
-         MAG.isVirtual AS magIsVirtual,
-         MAG.meetingLinkOrLocation AS magMeetingLinkOrLocation,
-         MAG.status AS magStatus,
-         MAGN.content AS magNote
+         MAG.meetID AS meetID,
+         MAG.scheduledTime AS scheduledTime,
+         MAG.isVirtual AS isVirtual,
+         MAG.meetingLinkOrLocation AS meetingLinkOrLocation,
+         MAG.status AS meetAndGreetStatus,
+         (
+           SELECT N.content
+           FROM MEET_AND_GREET_NOTE N
+           WHERE N.meetID = MAG.meetID
+           ORDER BY N.createdAt DESC
+           LIMIT 1
+         ) AS meetAndGreetNote
        FROM BOOKING B
        JOIN PET_PROFILE P ON P.petID = B.petID
        JOIN SERVICE_TYPE ST ON ST.serviceTypeID = B.serviceTypeID
@@ -351,7 +357,6 @@ register('GET', '/api/bookings', async (req, res, send) => {
        JOIN USER_PROFILE MP ON MP.userID = M.userID
        LEFT JOIN LOCATION L ON L.locationID = B.locationID
        LEFT JOIN MEET_AND_GREET MAG ON MAG.bookingID = B.bookingID
-       LEFT JOIN MEET_AND_GREET_NOTE MAGN ON MAGN.meetID = MAG.meetID
        WHERE B.ownerID = ?
        ORDER BY B.createdAt DESC`,
       [ownerID]
@@ -366,28 +371,41 @@ register('GET', '/api/bookings', async (req, res, send) => {
 
     const [rows] = await db.query(
       `SELECT
-        B.*,
-        P.name AS petName,
-        P.species AS petSpecies,
-        P.breed AS petBreed,
-        P.age AS petAge,
-        P.routines AS petRoutines,
-        ST.name AS serviceName,
-        UP.firstName AS ownerFirstName,
-        UP.lastName AS ownerLastName,
-        L.postcode,
-        L.street,
-        L.city,
-        L.county,
-        L.country
-      FROM BOOKING B
-      JOIN PET_PROFILE P ON P.petID = B.petID
-      JOIN SERVICE_TYPE ST ON ST.serviceTypeID = B.serviceTypeID
-      JOIN PET_OWNER O ON O.ownerID = B.ownerID
-      JOIN USER_PROFILE UP ON UP.userID = O.userID
-      LEFT JOIN LOCATION L ON L.locationID = B.locationID
-      WHERE B.sitterID = ?
-      ORDER BY B.createdAt DESC`,
+         B.*,
+         P.name AS petName,
+         P.species AS petSpecies,
+         P.breed AS petBreed,
+         P.age AS petAge,
+         P.routines AS petRoutines,
+         ST.name AS serviceName,
+         UP.firstName AS ownerFirstName,
+         UP.lastName AS ownerLastName,
+         L.postcode,
+         L.street,
+         L.city,
+         L.county,
+         L.country,
+         MAG.meetID AS meetID,
+         MAG.scheduledTime AS scheduledTime,
+         MAG.isVirtual AS isVirtual,
+         MAG.meetingLinkOrLocation AS meetingLinkOrLocation,
+         MAG.status AS meetAndGreetStatus,
+         (
+           SELECT N.content
+           FROM MEET_AND_GREET_NOTE N
+           WHERE N.meetID = MAG.meetID
+           ORDER BY N.createdAt DESC
+           LIMIT 1
+         ) AS meetAndGreetNote
+       FROM BOOKING B
+       JOIN PET_PROFILE P ON P.petID = B.petID
+       JOIN SERVICE_TYPE ST ON ST.serviceTypeID = B.serviceTypeID
+       JOIN PET_OWNER O ON O.ownerID = B.ownerID
+       JOIN USER_PROFILE UP ON UP.userID = O.userID
+       LEFT JOIN LOCATION L ON L.locationID = B.locationID
+       LEFT JOIN MEET_AND_GREET MAG ON MAG.bookingID = B.bookingID
+       WHERE B.sitterID = ?
+       ORDER BY B.createdAt DESC`,
       [sitterID]
     );
 
@@ -441,13 +459,26 @@ register('GET', '/api/bookings/:id', async (req, res, send) => {
          L.street,
          L.city,
          L.county,
-         L.country
+         L.country,
+         MAG.meetID AS meetID,
+         MAG.scheduledTime AS scheduledTime,
+         MAG.isVirtual AS isVirtual,
+         MAG.meetingLinkOrLocation AS meetingLinkOrLocation,
+         MAG.status AS meetAndGreetStatus,
+         (
+           SELECT N.content
+           FROM MEET_AND_GREET_NOTE N
+           WHERE N.meetID = MAG.meetID
+           ORDER BY N.createdAt DESC
+           LIMIT 1
+         ) AS meetAndGreetNote
        FROM BOOKING B
        JOIN PET_PROFILE P ON P.petID = B.petID
        JOIN SERVICE_TYPE ST ON ST.serviceTypeID = B.serviceTypeID
        JOIN PET_MINDER M ON M.sitterID = B.sitterID
        JOIN USER_PROFILE MP ON MP.userID = M.userID
        LEFT JOIN LOCATION L ON L.locationID = B.locationID
+       LEFT JOIN MEET_AND_GREET MAG ON MAG.bookingID = B.bookingID
        WHERE B.bookingID = ? AND B.ownerID = ?`,
       [bookingID, ownerID]
     );
@@ -475,13 +506,26 @@ register('GET', '/api/bookings/:id', async (req, res, send) => {
          L.street,
          L.city,
          L.county,
-         L.country
+         L.country,
+         MAG.meetID AS meetID,
+         MAG.scheduledTime AS scheduledTime,
+         MAG.isVirtual AS isVirtual,
+         MAG.meetingLinkOrLocation AS meetingLinkOrLocation,
+         MAG.status AS meetAndGreetStatus,
+         (
+           SELECT N.content
+           FROM MEET_AND_GREET_NOTE N
+           WHERE N.meetID = MAG.meetID
+           ORDER BY N.createdAt DESC
+           LIMIT 1
+         ) AS meetAndGreetNote
        FROM BOOKING B
        JOIN PET_PROFILE P ON P.petID = B.petID
        JOIN SERVICE_TYPE ST ON ST.serviceTypeID = B.serviceTypeID
        JOIN PET_OWNER O ON O.ownerID = B.ownerID
        JOIN USER_PROFILE UP ON UP.userID = O.userID
        LEFT JOIN LOCATION L ON L.locationID = B.locationID
+       LEFT JOIN MEET_AND_GREET MAG ON MAG.bookingID = B.bookingID
        WHERE B.bookingID = ? AND B.sitterID = ?`,
       [bookingID, sitterID]
     );

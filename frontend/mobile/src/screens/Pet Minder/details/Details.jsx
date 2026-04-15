@@ -65,7 +65,33 @@ function getMeetAndGreetFromItem(item) {
   if (!item) return null;
 
   if (item.meetAndGreet && typeof item.meetAndGreet === "object") {
-    return item.meetAndGreet;
+    return {
+      meetID: item.meetAndGreet.meetID || null,
+      scheduledTime: item.meetAndGreet.scheduledTime || null,
+      isVirtual: toBoolean(item.meetAndGreet.isVirtual),
+      meetingLinkOrLocation: item.meetAndGreet.meetingLinkOrLocation || null,
+      status: item.meetAndGreet.status || "Scheduled",
+      note: item.meetAndGreet.note || null,
+    };
+  }
+
+  const hasMagFields =
+    item.magMeetID ||
+    item.magScheduledTime ||
+    item.magMeetingLinkOrLocation ||
+    item.magStatus ||
+    item.magIsVirtual !== undefined ||
+    item.magNote;
+
+  if (hasMagFields) {
+    return {
+      meetID: item.magMeetID || null,
+      scheduledTime: item.magScheduledTime || null,
+      isVirtual: toBoolean(item.magIsVirtual),
+      meetingLinkOrLocation: item.magMeetingLinkOrLocation || null,
+      status: item.magStatus || "Scheduled",
+      note: item.magNote || null,
+    };
   }
 
   const hasMeetFields =
@@ -74,7 +100,9 @@ function getMeetAndGreetFromItem(item) {
     item.meetingLinkOrLocation ||
     item.meetAndGreetStatus ||
     item.meetStatus ||
-    item.isVirtual !== undefined;
+    item.isVirtual !== undefined ||
+    item.meetAndGreetNote ||
+    item.note;
 
   if (!hasMeetFields) return null;
 
@@ -117,13 +145,7 @@ function getStatusLabel(status) {
 }
 
 function getLocationText(item) {
-  const parts = [
-    item?.street,
-    item?.city,
-    item?.postcode,
-    item?.country,
-  ].filter(Boolean);
-
+  const parts = [item?.street, item?.city, item?.postcode, item?.country].filter(Boolean);
   return parts.length ? parts.join(", ") : "Not provided";
 }
 
@@ -158,15 +180,17 @@ function getPetProfileFromSources(primary, stateGroup, stateBooking) {
     age:
       pet?.age !== undefined && pet?.age !== null && String(pet.age).trim() !== ""
         ? String(pet.age)
-        : primary?.petAge !== undefined && primary?.petAge !== null && String(primary.petAge).trim() !== ""
+        : primary?.petAge !== undefined &&
+          primary?.petAge !== null &&
+          String(primary.petAge).trim() !== ""
         ? String(primary.petAge)
-        : primary?.age !== undefined && primary?.age !== null && String(primary.age).trim() !== ""
+        : primary?.age !== undefined &&
+          primary?.age !== null &&
+          String(primary.age).trim() !== ""
         ? String(primary.age)
         : "Not provided",
     requiresMedication:
-      toBoolean(pet?.requiresMedication) ||
-      toBoolean(primary?.petRequiresMedication) ||
-      false,
+      toBoolean(pet?.requiresMedication) || toBoolean(primary?.petRequiresMedication) || false,
     routines:
       pet?.routines ||
       pet?.notes ||
@@ -174,12 +198,7 @@ function getPetProfileFromSources(primary, stateGroup, stateBooking) {
       primary?.routines ||
       primary?.petNotes ||
       "No pet notes provided",
-    photo:
-      pet?.photoURL ||
-      pet?.photo ||
-      primary?.photoURL ||
-      primary?.photo ||
-      null,
+    photo: pet?.photoURL || pet?.photo || primary?.photoURL || primary?.photo || null,
     medicalDocuments:
       (Array.isArray(pet?.medicalDocuments) && pet.medicalDocuments) ||
       (Array.isArray(primary?.medicalDocuments) && primary.medicalDocuments) ||
@@ -198,7 +217,7 @@ export default function HappyTailsRequestDetails() {
   const stateBooking = location.state?.booking;
   const backTo = location.state?.backTo || null;
 
-  const bookings = useMemo(() => {
+  const initialBookings = useMemo(() => {
     if (Array.isArray(stateGroup?.bookings) && stateGroup.bookings.length > 0) {
       return [...stateGroup.bookings].sort((a, b) => toDate(a.startTime) - toDate(b.startTime));
     }
@@ -211,6 +230,7 @@ export default function HappyTailsRequestDetails() {
     return [];
   }, [stateGroup, stateBookings, stateBooking]);
 
+  const [bookings, setBookings] = useState(initialBookings);
   const [submitting, setSubmitting] = useState(false);
   const [isRoutinesOpen, setIsRoutinesOpen] = useState(false);
   const [medicationQualified, setMedicationQualified] = useState(false);
@@ -219,26 +239,85 @@ export default function HappyTailsRequestDetails() {
   const [proofUploading, setProofUploading] = useState(false);
   const proofInputRef = useRef(null);
 
+  useEffect(() => {
+    setBookings(initialBookings);
+  }, [initialBookings]);
+
   const primary = bookings[0] || null;
+  const bookingIDToLoad =
+    primary?.bookingID ||
+    stateBooking?.bookingID ||
+    stateGroup?.bookingID ||
+    null;
+
+  useEffect(() => {
+    if (!bookingIDToLoad) return;
+
+    const loadBookingDetails = async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/bookings/${bookingIDToLoad}`, {
+          method: "GET",
+          headers: getAuthHeaders(),
+        });
+
+        const data = await res.json().catch(() => null);
+
+        if (!res.ok || !data) {
+          return;
+        }
+
+        setBookings((prev) => {
+          if (Array.isArray(prev) && prev.length > 1) {
+            return prev.map((b) =>
+              b.bookingID === bookingIDToLoad
+                ? {
+                    ...b,
+                    ...data,
+                  }
+                : b
+            );
+          }
+
+          return [
+            {
+              ...(prev?.[0] || {}),
+              ...data,
+            },
+          ];
+        });
+      } catch (err) {
+        console.error("Failed to load booking details:", err);
+      }
+    };
+
+    loadBookingDetails();
+  }, [bookingIDToLoad]);
+
   const proofKey = primary?.bookingID ? `proof_uploaded_${primary.bookingID}` : null;
   const [proofUploaded, setProofUploaded] = useState(
     () => (proofKey ? localStorage.getItem(proofKey) === "1" : false)
   );
+
   const uniqueDates = getUniqueDates(bookings);
 
   const ownerName = getOwnerName(primary);
   const petName = getPetName(primary);
   const serviceName = getServiceName(primary);
   const statusLabel = getStatusLabel(primary?.status);
-  const isActiveBooking = ["accepted", "active"].includes(String(primary?.status || "").toLowerCase());
+  const isActiveBooking = ["accepted", "active"].includes(
+    String(primary?.status || "").toLowerCase()
+  );
   const startTimeLabel = primary?.startTime ? formatTime(primary.startTime) : "Not provided";
   const endTimeLabel = primary?.endTime ? formatTime(primary.endTime) : "Not provided";
   const locationText = getLocationText(primary);
   const notes = primary?.ownerNotes || "No notes provided";
   const totalCost = bookings.reduce((sum, b) => sum + Number(b.totalCost || 0), 0);
+
   const meetAndGreet =
+    getMeetAndGreetFromItem(primary) ||
     getMeetAndGreetFromItem(stateGroup) ||
     bookings.map(getMeetAndGreetFromItem).find(Boolean) ||
+    getMeetAndGreetFromItem(stateBooking) ||
     null;
 
   const petProfile = useMemo(
@@ -268,31 +347,30 @@ export default function HappyTailsRequestDetails() {
 
   useEffect(() => {
     if (!primary) return;
+
     const st = String(primary.serviceTypeID || "").toLowerCase();
     const baseTasks =
       st.includes("walk")
         ? ["Walk", "Fresh water", "Feed"]
         : st.includes("board") || st.includes("daycare")
-          ? ["Feed", "Fresh water", "Play / enrichment", "Clean up"]
-          : ["Feed", "Fresh water", "Check-in"];
+        ? ["Feed", "Fresh water", "Play / enrichment", "Clean up"]
+        : ["Feed", "Fresh water", "Check-in"];
 
-    const tasks = [
-      ...baseTasks.map((label, idx) => ({
-        id: `t-${idx}-${label}`,
-        label,
-        completed: false,
-        disabled: false,
-        reason: "",
-      })),
-    ];
+    const tasks = baseTasks.map((label, idx) => ({
+      id: `t-${idx}-${label}`,
+      label,
+      completed: false,
+      disabled: false,
+      reason: "",
+    }));
 
     setChecklist(tasks);
 
     const medDisabledReason = !petRequiresMedication
       ? "Pet does not require medication."
       : medicationQualified
-        ? ""
-        : "Not qualified to administer medication.";
+      ? ""
+      : "Not qualified to administer medication.";
 
     const medTasks = [
       {
@@ -382,9 +460,9 @@ export default function HappyTailsRequestDetails() {
     if (!primary) return;
 
     const endpoint = action === "accept" ? "accept" : "reject";
-    const bookingID = primary.bookingID;
+    const currentBookingID = primary.bookingID;
 
-    if (!bookingID) {
+    if (!currentBookingID) {
       alert("Missing booking ID.");
       return;
     }
@@ -392,13 +470,10 @@ export default function HappyTailsRequestDetails() {
     try {
       setSubmitting(true);
 
-      const res = await fetch(
-        `${API_BASE}/api/bookings/${bookingID}/${endpoint}`,
-        {
-          method: "PATCH",
-          headers: getAuthHeaders(),
-        }
-      );
+      const res = await fetch(`${API_BASE}/api/bookings/${currentBookingID}/${endpoint}`, {
+        method: "PATCH",
+        headers: getAuthHeaders(),
+      });
 
       const data = await res.json().catch(() => ({}));
 
@@ -531,7 +606,7 @@ export default function HappyTailsRequestDetails() {
                             {doc.name || doc.fileName || `Document ${index + 1}`}
                           </span>
 
-                          {(doc.url || doc.fileURL) ? (
+                          {doc.url || doc.fileURL ? (
                             <a
                               href={doc.url || doc.fileURL}
                               download={doc.name || doc.fileName || "medical-document.pdf"}
@@ -621,7 +696,9 @@ export default function HappyTailsRequestDetails() {
 
                 <div className="rd-row rd-row--top">
                   <span className="rd-label">Link / Location</span>
-                  <span className="rd-value">{meetAndGreet?.meetingLinkOrLocation || "Not provided"}</span>
+                  <span className="rd-value">
+                    {meetAndGreet?.meetingLinkOrLocation || "Not provided"}
+                  </span>
                 </div>
 
                 {meetAndGreet?.note && (
@@ -702,13 +779,21 @@ export default function HappyTailsRequestDetails() {
                   <div className="rd-med-status-row">
                     <span className="rd-med-status-item">
                       <span className="rd-med-status-label">Medication required</span>
-                      <span className={`rd-med-status-badge ${petRequiresMedication ? "rd-med-status-badge--yes" : "rd-med-status-badge--no"}`}>
+                      <span
+                        className={`rd-med-status-badge ${
+                          petRequiresMedication ? "rd-med-status-badge--yes" : "rd-med-status-badge--no"
+                        }`}
+                      >
                         {petRequiresMedication ? "Yes" : "No"}
                       </span>
                     </span>
                     <span className="rd-med-status-item">
                       <span className="rd-med-status-label">Qualified</span>
-                      <span className={`rd-med-status-badge ${medicationQualified ? "rd-med-status-badge--yes" : "rd-med-status-badge--no"}`}>
+                      <span
+                        className={`rd-med-status-badge ${
+                          medicationQualified ? "rd-med-status-badge--yes" : "rd-med-status-badge--no"
+                        }`}
+                      >
                         {medicationQualified ? "Yes" : "No"}
                       </span>
                     </span>
