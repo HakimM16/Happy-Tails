@@ -1,0 +1,243 @@
+@import url('https://fonts.googleapis.com/css2?family=Pacifico&display=swap');
+
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; min-height: 100%; }
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; }
+
+/* ── Stage & Frame ── */
+.login-stage {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #f5f5f5;
+}
+
+.login-frame {
+  width: min(100%, 390px);
+  height: min(calc(100svh - 40px), 844px);
+  border-radius: 28px;
+  overflow: hidden;
+  border: 8px solid #111;
+  box-shadow: 0 24px 40px rgba(0, 0, 0, 0.25);
+  background: #f28c28;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Screen ── */
+.login-screen {
+  height: 100%;
+  width: 100%;
+  background: #f28c28;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-top: 24px;
+  padding-bottom: 18px;
+}
+
+.login-screen::-webkit-scrollbar { display: none; }
+
+/* ── Brand ── */
+.login-brand-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-brand-text {
+  margin: 0;
+  color: #fff;
+  font-family: 'Pacifico', cursive;
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.04rem;
+  white-space: nowrap;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  user-select: none;
+  text-align: center;
+}
+
+/* ── Form Panel ── */
+.login-form-panel {
+  padding: 0 20px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.login-welcome {
+  margin: 0 0 20px;
+  color: #fff;
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* ── Fields ── */
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.login-label {
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.login-input {
+  width: 100%;
+  padding: 13px 12px;
+  border: none;
+  border-radius: 6px;
+  background: #fff;
+  color: #333;
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.26);
+  transition: box-shadow 0.2s ease;
+}
+
+.login-input:focus {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+
+.login-input--error {
+  box-shadow: 0 0 0 2px #d93025, 0 6px 14px rgba(0, 0, 0, 0.26);
+}
+
+.login-input--error:focus {
+  box-shadow: 0 0 0 3px rgba(217, 48, 37, 0.22), 0 0 0 1px #d93025, 0 8px 18px rgba(0, 0, 0, 0.3);
+}
+
+.login-error-text {
+  margin: 2px 0 0;
+  color: #d93025;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* ── Forgot Password ── */
+.login-forgot {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 2px 0;
+  margin-bottom: 16px;
+  transition: opacity 0.15s ease;
+}
+
+.login-forgot:hover { opacity: 0.8; }
+
+.login-error-text--submit {
+  margin: 0 0 10px;
+  color: #d93025;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* ── Submit ── */
+.login-submit-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.login-submit-button {
+  background: #fff;
+  color: #f28c28;
+  border: none;
+  border-radius: 14px;
+  padding: 13px 52px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-family: inherit;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.34);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.login-submit-button:hover,
+.login-submit-button:focus-visible {
+  filter: brightness(0.96);
+  transform: translateY(1px);
+}
+
+/* ── Divider ── */
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.login-divider-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.75);
+}
+
+.login-divider-text {
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ── Create Account ── */
+.login-create-button {
+  width: 100%;
+  background: #fff;
+  color: #f28c28;
+  border: 2.5px solid #fff;
+  border-radius: 6px;
+  padding: 13px 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-family: inherit;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.login-create-button:hover,
+.login-create-button:focus-visible {
+  filter: brightness(0.96);
+  transform: translateY(1px);
+}
+
+/* ── Responsive ── */
+@media (max-width: 430px) {
+  .login-stage { padding: 0; }
+
+  .login-frame {
+    width: 100%;
+    height: 100svh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .login-form-panel { padding: 0 16px 16px; }
+  .login-brand-text { font-size: 3.2rem; }
+}
