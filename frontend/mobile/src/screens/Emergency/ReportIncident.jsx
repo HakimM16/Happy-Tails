@@ -25,11 +25,15 @@ function getAuthHeaders() {
 }
 
 function formatBookingLabel(b) {
-  const date = new Date(b.startTime.replace(" ", "T")).toLocaleDateString([], {
+  const date = new Date(String(b.startTime).replace(" ", "T")).toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
+    year: "numeric",
   });
-  return `${b.bookingID.slice(0, 8).toUpperCase()} — ${b.serviceTypeID}, ${date}`;
+
+  const serviceName = b.serviceName || b.serviceTypeName || b.serviceTypeID || "Service";
+
+  return `${serviceName} — ${date}`;
 }
 
 export default function HappyTailsReportIncident() {
