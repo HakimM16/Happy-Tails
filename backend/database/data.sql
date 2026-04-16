@@ -92,14 +92,20 @@ INSERT INTO CALENDAR (calendarID, sitterID, timeZone) VALUES
 
 -- slot-001: booked (used by bk-001 completed booking)
 -- slot-002: booked (used by bk-002 pending booking)
--- slot-003: free   (available for new booking tests)
--- slot-004/005: free (sit-002 availability)
+-- slot-003: booked (used by bk-003 confirmed booking)
+-- slot-004/005: free  (sit-002 availability)
+-- slot-006/007: free  (additional sit-001 availability)
+-- slot-008/009: free  (additional sit-002 availability)
 INSERT INTO SLOT (slotID, calendarID, startTime, endTime, isBooked) VALUES
   ('slot-001', 'cal-001', '2026-05-10 09:00:00', '2026-05-10 10:00:00', TRUE),
   ('slot-002', 'cal-001', '2026-05-12 09:00:00', '2026-05-12 10:00:00', TRUE),
-  ('slot-003', 'cal-001', '2026-05-15 14:00:00', '2026-05-15 15:00:00', FALSE),
+  ('slot-003', 'cal-001', '2026-05-15 14:00:00', '2026-05-15 15:00:00', TRUE),
   ('slot-004', 'cal-002', '2026-05-16 10:00:00', '2026-05-16 11:00:00', FALSE),
-  ('slot-005', 'cal-002', '2026-05-18 15:00:00', '2026-05-18 16:00:00', FALSE);
+  ('slot-005', 'cal-002', '2026-05-18 15:00:00', '2026-05-18 16:00:00', FALSE),
+  ('slot-006', 'cal-001', '2026-05-19 09:00:00', '2026-05-19 10:00:00', FALSE),
+  ('slot-007', 'cal-001', '2026-05-21 14:00:00', '2026-05-21 15:00:00', FALSE),
+  ('slot-008', 'cal-002', '2026-05-20 10:00:00', '2026-05-20 11:00:00', FALSE),
+  ('slot-009', 'cal-002', '2026-05-22 15:00:00', '2026-05-22 16:00:00', FALSE);
 
 -- ─── Location ────────────────────────────────────────────────
 INSERT INTO LOCATION (locationID, postcode, street, city, county, country) VALUES
@@ -115,6 +121,19 @@ INSERT INTO BOOKING (bookingID, bookingGroupID, ownerID, sitterID, petID, slotID
   'Please keep Buddy on the lead at all times. He is friendly but nervous around big dogs.'),
   ('bk-002', 'bg-002', 'own-001', 'sit-001', 'pet-001', 'slot-002', 'st-walk', 'loc-001',
   'pending',    '2026-05-12 09:00:00', '2026-05-12 10:00:00', 18.00, NULL);
+
+-- bk-003: confirmed — Sarah with James
+-- bk-004: cancelled  — Sarah with Olivia
+INSERT INTO BOOKING (
+  bookingID, bookingGroupID, ownerID, sitterID, petID, slotID, serviceTypeID, locationID,
+  status, startTime, endTime, selectedTime, totalCost, ownerNotes, cancellationReason
+) VALUES
+  ('bk-003', 'bg-003', 'own-001', 'sit-001', 'pet-001', 'slot-003', 'st-walk', 'loc-001',
+   'confirmed', '2026-05-15 14:00:00', '2026-05-15 15:00:00', NULL, 18.00,
+   'Please keep Buddy on the lead at all times. He is friendly but nervous around big dogs.', NULL),
+  ('bk-004', 'bg-004', 'own-001', 'sit-002', 'pet-001', 'slot-005', 'st-walk', 'loc-001',
+   'cancelled', '2026-05-18 15:00:00', '2026-05-18 16:00:00', NULL, 20.00,
+   'Booking was cancelled after confirmation.', 'Owner cancelled before the session.');
 
 -- ─── Payment ─────────────────────────────────────────────────
 INSERT INTO PAYMENT (paymentID, bookingID, serviceCost, platformFee, amount,
